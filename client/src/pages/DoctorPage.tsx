@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import ConfirmGate from "../components/ConfirmGate";
 import MedicineTable from "../components/MedicineTable";
 import { MicIcon } from "../components/Pictograms";
 import { LANGS } from "../i18n/templates";
 import { api } from "../lib/api";
+import { navigate } from "../lib/router";
 import { useDictation } from "../lib/useDictation";
 import { SAMPLES } from "../samples";
 import type { Extraction, FollowUp, LabTest, Lang, Medicine } from "../types";
@@ -27,6 +29,7 @@ export default function DoctorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [validating, setValidating] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const version = useRef(0);
   const validateTimer = useRef<number | undefined>(undefined);
@@ -82,6 +85,34 @@ export default function DoctorPage() {
         if (v === version.current) setValidating(false);
       }
     }, 300);
+  };
+
+  const correct = async (text: string) => {
+    try {
+      const r = await api.correct(text, medicines, tests, followUp);
+      if (r.ok) {
+        version.current++;
+        setMedicines(r.prescription.medicines);
+        setFollowUp(r.prescription.followUp);
+        setHighlightId(r.changedId);
+      }
+      return { ok: r.ok, message: r.message };
+    } catch (e) {
+      return { ok: false, message: (e as Error).message };
+    }
+  };
+
+  const confirm = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const cleanTests = tests.filter((t) => t.name.trim());
+      const { id } = await api.save({ medicines, tests: cleanTests, followUp, lang: patientLang });
+      navigate(`/p/${id}`);
+    } catch (e) {
+      setError((e as Error).message);
+      setSaving(false);
+    }
   };
 
   const loadSample = (text: string) => {
@@ -214,7 +245,17 @@ export default function DoctorPage() {
                   />
                 </label>
               </div>
-              {validating && <p className="muted small">Checking…</p>}
+              <ConfirmGate
+                medicines={medicines}
+                tests={tests}
+                followUp={followUp}
+                dictLang={dictLang}
+                validating={validating}
+                saving={saving}
+                onCorrect={correct}
+                onConfirm={confirm}
+              />
+              {error && <p className="notice error">{error}</p>}
             </div>
           </div>
         </section>
