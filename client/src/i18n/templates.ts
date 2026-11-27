@@ -186,7 +186,9 @@ function fill(tpl: string, values: Record<string, string>): string {
 
 export function joinTimes(times: TimeSlot[], lang: Lang): string {
   const t = TEMPLATES[lang];
-  return TIME_ORDER.filter((x) => times.includes(x)).map((x) => t.times[x]).join(t.and);
+  const parts = TIME_ORDER.filter((x) => times.includes(x)).map((x) => t.times[x]);
+  if (parts.length <= 2) return parts.join(t.and);
+  return `${parts.slice(0, -1).join(", ")}${t.and}${parts[parts.length - 1]}`;
 }
 
 export function qtyText(qty: number | null, lang: Lang): string {
