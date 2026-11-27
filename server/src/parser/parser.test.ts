@@ -230,3 +230,32 @@ describe("normalisation", () => {
     expect(normalizeTranscript("सुबह। रात")).toBe("subah | raat");
   });
 });
+
+describe("optional AI path", () => {
+  it("AI output is validated with the same rules (fuzzy names flagged, missing days blocking)", async () => {
+    const { fromAiOutput } = await import("../ai");
+    const r = fromAiOutput(
+      {
+        medicines: [{ name: "pantoprazol", strength: 40, unit: "mg", qty: 1, form: "tablet", times: ["morning"], food: "empty_stomach", days: null, rawText: "" }],
+        tests: [],
+        followUpDays: 7,
+        unparsed: [],
+      },
+      "pantoprazol 40 subah khali pet",
+    );
+    const codes = r.medicines[0].flags.map((f) => f.code);
+    expect(codes).toContain("fuzzy_match");
+    expect(codes).toContain("days_missing");
+    expect(r.followUp).toEqual({ inDays: 7 });
+  });
+
+  it("without a key the AI path reports unavailable", async () => {
+    const { aiStatus } = await import("../ai");
+    const saved = [process.env.ANTHROPIC_API_KEY, process.env.OPENAI_API_KEY];
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+    expect(aiStatus()).toEqual({ available: false, provider: null });
+    if (saved[0] !== undefined) process.env.ANTHROPIC_API_KEY = saved[0];
+    if (saved[1] !== undefined) process.env.OPENAI_API_KEY = saved[1];
+  });
+});
