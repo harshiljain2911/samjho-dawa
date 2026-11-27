@@ -53,7 +53,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
 
   return (
     <div className={`med-row ${highlight ? "just-changed" : ""}`} aria-label={`Medicine ${index + 1}`}>
-      <div className={cls("name")}>
+      <div className={`${cls("name")} c-name`}>
         <label>
           <span className="cell-label">Medicine</span>
           <input value={med.name} onChange={(e) => set({ name: e.target.value, nameConfirmed: false })} />
@@ -73,7 +73,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
         )}
       </div>
 
-      <div className={cls("strength", "dose")}>
+      <div className={`${cls("strength", "dose")} c-strength`}>
         <label>
           <span className="cell-label">Strength</span>
           <span className="inline">
@@ -89,7 +89,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
         <FlagList flags={flagsFor("strength", "dose")} />
       </div>
 
-      <div className={cls("qty")}>
+      <div className={`${cls("qty")} c-qty`}>
         <label>
           <span className="cell-label">Each time</span>
           <span className="inline">
@@ -109,7 +109,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
         <FlagList flags={flagsFor("qty")} />
       </div>
 
-      <div className={cls("times")}>
+      <div className={`${cls("times")} c-times`}>
         <span className="cell-label">Timing</span>
         <div className="time-toggles" role="group" aria-label="Timing">
           {TIME_ORDER.map((t) => (
@@ -128,7 +128,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
         <FlagList flags={flagsFor("times")} />
       </div>
 
-      <div className={cls("food")}>
+      <div className={`${cls("food")} c-food`}>
         <label>
           <span className="cell-label">Food</span>
           <select value={med.food ?? ""} onChange={(e) => set({ food: (e.target.value || null) as Food | null })}>
@@ -142,7 +142,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
         <FlagList flags={flagsFor("food")} />
       </div>
 
-      <div className={cls("days")}>
+      <div className={`${cls("days")} c-days`}>
         <label>
           <span className="cell-label">Days</span>
           <input inputMode="numeric" className="num" value={med.days ?? ""} onChange={(e) => set({ days: numOrNull(e.target.value) })} />
@@ -150,7 +150,7 @@ function MedicineRow({ index, med, highlight, onChange, onRemove }: RowProps) {
         <FlagList flags={flagsFor("days")} />
       </div>
 
-      <div className="cell row-actions">
+      <div className="cell row-actions c-actions">
         <button type="button" className="btn small ghost" onClick={onRemove} aria-label={`Remove ${med.name || "row"}`}>
           Remove
         </button>
@@ -177,15 +177,6 @@ export default function MedicineTable({ medicines, highlightId, onChange }: Prop
 
   return (
     <div className="med-table">
-      <div className="med-head" aria-hidden="true">
-        <span>Medicine</span>
-        <span>Strength</span>
-        <span>Each time</span>
-        <span>Timing</span>
-        <span>Food</span>
-        <span>Days</span>
-        <span />
-      </div>
       {medicines.map((m, i) => (
         <MedicineRow key={m.id} index={i} med={m} highlight={m.id === highlightId} onChange={(x) => update(i, x)} onRemove={() => remove(i)} />
       ))}

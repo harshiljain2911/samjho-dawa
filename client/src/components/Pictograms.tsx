@@ -135,10 +135,10 @@ export function TabletIcon({ size = 40, half = false, title = "Tablet" }: P & { 
     <svg {...svgProps(size, title)}>
       <title>{title}</title>
       {half ? (
-        <path d="M8 32 A24 24 0 0 1 56 32 Z" fill="#fff" stroke="#0f766e" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M8 32 A24 24 0 0 1 56 32 Z" fill="#ccfbf1" stroke="#0f766e" strokeWidth="4" strokeLinejoin="round" />
       ) : (
         <>
-          <circle cx="32" cy="32" r="24" fill="#fff" stroke="#0f766e" strokeWidth="4" />
+          <circle cx="32" cy="32" r="24" fill="#ccfbf1" stroke="#0f766e" strokeWidth="4" />
           <line x1="14" y1="32" x2="50" y2="32" stroke="#0f766e" strokeWidth="4" strokeLinecap="round" />
         </>
       )}
